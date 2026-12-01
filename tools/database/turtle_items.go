@@ -30,6 +30,23 @@ type SpellEffect struct {
 type SpellAnalysis struct {
 	Effects            []SpellEffect
 	HasUnhandledEffect bool
+
+	// What the spell does to the caster's pet. Set for pet-targeted auras, and for equip auras that
+	// periodically re-cast such a spell on the pet (e.g. Ferra's Collar -> "Increased Pet Damage +4%").
+	Pet *PetBonusAnalysis
+
+	triggerSpell        int32 // Spell cast by a periodic trigger aura.
+	hasNonPetEffect     bool
+	hasUnhandledPetAura bool
+}
+
+// PetBonusAnalysis is the pet-side counterpart of SpellEffect: flat stats plus percent modifiers
+// that have no player stat equivalent.
+type PetBonusAnalysis struct {
+	Stats         []float64 // Indexed by proto.Stat.
+	DamagePercent float64
+	HealthPercent float64
+	ArmorPercent  float64
 }
 
 const (
@@ -74,6 +91,11 @@ const (
 	spellEffectApplyAura = 6
 )
 
+// Implicit target types
+const (
+	targetUnitCasterPet = 5
+)
+
 // Aura types (only ones we care about)
 const (
 	auraModDamageDone                 = 13
@@ -113,6 +135,10 @@ const (
 	auraModFortune                    = 223
 	auraModPeriodicDamagePercentTaken = 197
 	auraModCritDamageTaken            = 198
+	auraPeriodicTriggerSpell          = 23
+	auraModDamagePercentDone          = 79
+	auraModIncreaseHealthPercent      = 133
+	auraModBaseResistancePct          = 142
 )
 
 const (
@@ -309,7 +335,7 @@ func parseItemRow(row []string, colIdx map[string]int, displayInfo map[int32]str
 	item.HandType = mapHandType(invType)
 
 	stats := parseItemStats(row, colIdx)
-	spellBonuses, weaponSkills, bonusPhysicalDmg := parseItemSpellEffects(row, colIdx, spellEffects)
+	spellBonuses, weaponSkills, bonusPhysicalDmg, petBonuses := parseItemSpellEffects(row, colIdx, spellEffects)
 
 	for i := range stats {
 		stats[i] += spellBonuses[i]
@@ -321,6 +347,7 @@ func parseItemRow(row []string, colIdx map[string]int, displayInfo map[int32]str
 		item.WeaponSkills = weaponSkills
 	}
 	item.BonusPhysicalDamage = bonusPhysicalDmg
+	item.PetBonuses = petBonuses
 
 	if hasWeaponDamage(row, colIdx) {
 		minDmg, maxDmg, speed := parseWeaponDamage(row, colIdx)
@@ -436,11 +463,12 @@ func parseItemStats(row []string, colIdx map[string]int) []float64 {
 	return stats
 }
 
-func parseItemSpellEffects(row []string, colIdx map[string]int, spellEffects map[int32]SpellAnalysis) ([]float64, []float64, float64) {
+func parseItemSpellEffects(row []string, colIdx map[string]int, spellEffects map[int32]SpellAnalysis) ([]float64, []float64, float64, *proto.PetBonuses) {
 	bonuses := make([]float64, statsLen)
 	weaponSkills := make([]float64, weaponSkillLen)
 
 	var bonusPhysicalDamage float64
+	var petBonuses *proto.PetBonuses
 
 	for i := 1; i <= 5; i++ {
 		spellIDCol := fmt.Sprintf("spell%dID", i)
@@ -461,6 +489,23 @@ func parseItemSpellEffects(row []string, colIdx map[string]int, spellEffects map
 			continue
 		}
 
+		if pet := analysis.Pet; pet != nil && !analysis.hasUnhandledPetAura {
+			if petBonuses == nil {
+				petBonuses = &proto.PetBonuses{}
+			}
+			if !isAllZeros(pet.Stats) {
+				if petBonuses.Stats == nil {
+					petBonuses.Stats = make([]float64, statsLen)
+				}
+				for stat, value := range pet.Stats {
+					petBonuses.Stats[stat] += value
+				}
+			}
+			petBonuses.DamagePercent += pet.DamagePercent
+			petBonuses.HealthPercent += pet.HealthPercent
+			petBonuses.ArmorPercent += pet.ArmorPercent
+		}
+
 		for _, effect := range analysis.Effects {
 			switch {
 			case effect.WeaponSkill != proto.WeaponSkill_WeaponSkillUnknown:
@@ -475,7 +520,7 @@ func parseItemSpellEffects(row []string, colIdx map[string]int, spellEffects map
 		}
 	}
 
-	return bonuses, weaponSkills, bonusPhysicalDamage
+	return bonuses, weaponSkills, bonusPhysicalDamage, petBonuses
 }
 
 func parseItemEffects(row []string, colIdx map[string]int, spellEffects map[int32]SpellAnalysis) []*proto.UIItemEffect {
@@ -856,6 +901,8 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 		"effectBasePoints_1", "effectBasePoints_2", "effectBasePoints_3",
 		"effectBaseDice_1", "effectBaseDice_2", "effectBaseDice_3",
 		"effectMiscValue_1", "effectMiscValue_2", "effectMiscValue_3",
+		"effectImplicitTargetA_1", "effectImplicitTargetA_2", "effectImplicitTargetA_3",
+		"effectTriggerSpell_1", "effectTriggerSpell_2", "effectTriggerSpell_3",
 		"shapeshiftMask",
 	}
 	for _, col := range requiredCols {
@@ -895,6 +942,7 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 			basePointsCol := fmt.Sprintf("effectBasePoints_%d", i)
 			baseDiceCol := fmt.Sprintf("effectBaseDice_%d", i)
 			miscValueCol := fmt.Sprintf("effectMiscValue_%d", i)
+			targetCol := fmt.Sprintf("effectImplicitTargetA_%d", i)
 
 			effectStr := row[colIdx[effectCol]]
 			if effectStr == "" || effectStr == "0" {
@@ -905,6 +953,21 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 			if err != nil {
 				continue
 			}
+
+			if target, _ := strconv.Atoi(row[colIdx[targetCol]]); target == targetUnitCasterPet {
+				aura, _ := strconv.Atoi(row[colIdx[auraCol]])
+				basePoints, _ := strconv.ParseFloat(row[colIdx[basePointsCol]], 64)
+				baseDice, _ := strconv.ParseFloat(row[colIdx[baseDiceCol]], 64)
+				miscValue, _ := strconv.Atoi(row[colIdx[miscValueCol]])
+				if analysis.Pet == nil {
+					analysis.Pet = &PetBonusAnalysis{Stats: make([]float64, statsLen)}
+				}
+				if effect != spellEffectApplyAura || !addPetAura(analysis.Pet, int32(aura), int32(miscValue), basePoints+baseDice) {
+					analysis.hasUnhandledPetAura = true
+				}
+				continue
+			}
+			analysis.hasNonPetEffect = true
 
 			// Non-aura effect => not reducible to raw item stats, likely a real item effect / proc / use effect.
 			if effect != spellEffectApplyAura {
@@ -926,6 +989,13 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 			basePoints, _ := strconv.ParseFloat(row[colIdx[basePointsCol]], 64)
 			baseDice, _ := strconv.ParseFloat(row[colIdx[baseDiceCol]], 64)
 			miscValue, _ := strconv.Atoi(row[colIdx[miscValueCol]])
+
+			if int32(aura) == auraPeriodicTriggerSpell {
+				// Resolved once all spells are parsed: only a trigger of a pure pet buff is understood.
+				analysis.triggerSpell, _ = getInt(row, colIdx, fmt.Sprintf("effectTriggerSpell_%d", i))
+				analysis.HasUnhandledEffect = true
+				continue
+			}
 
 			value := basePoints + baseDice
 			if value == 0 {
@@ -959,12 +1029,92 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 
 		normalizeSpellAnalysis(&analysis, resilienceDotValue, resilienceCritValue)
 
-		if len(analysis.Effects) > 0 || analysis.HasUnhandledEffect {
+		if len(analysis.Effects) > 0 || analysis.HasUnhandledEffect || analysis.Pet != nil {
 			analyses[int32(spellID)] = analysis
 		}
 	}
 
+	resolvePetTriggers(analyses)
+
 	return analyses
+}
+
+// resolvePetTriggers handles the way the client implements "your pet gains X" equip effects: an equip
+// aura that periodically casts a spell whose every effect is an aura on the caster's pet. Such equip
+// spells get that pet bonus. They stay flagged as unhandled so their tooltip line is still shown, as
+// the UI does not render pet bonuses itself.
+func resolvePetTriggers(analyses map[int32]SpellAnalysis) {
+	for id, analysis := range analyses {
+		if analysis.triggerSpell == 0 || analysis.Pet != nil {
+			continue
+		}
+		triggered, ok := analyses[analysis.triggerSpell]
+		if !ok || triggered.Pet == nil || triggered.hasUnhandledPetAura || triggered.hasNonPetEffect {
+			continue
+		}
+		analysis.Pet = triggered.Pet
+		analyses[id] = analysis
+	}
+}
+
+// addPetAura folds one pet-targeted aura into the pet bonus. Returns false for auras the sim cannot model.
+func addPetAura(pet *PetBonusAnalysis, auraType, miscValue int32, value float64) bool {
+	switch auraType {
+	case auraModDamagePercentDone:
+		if miscValue != spellSchoolMaskAll {
+			return false
+		}
+		pet.DamagePercent += value
+		return true
+
+	case auraModIncreaseHealthPercent:
+		pet.HealthPercent += value
+		return true
+
+	case auraModBaseResistancePct:
+		if miscValue != spellSchoolMaskNormal {
+			return false
+		}
+		pet.ArmorPercent += value
+		return true
+
+	case auraModResistance, auraModBaseResistance:
+		// For these auras the misc value is a school mask, e.g. 126 = all magic resistances.
+		resistances := resistanceMaskToStats(miscValue)
+		if len(resistances) == 0 {
+			return false
+		}
+		for _, stat := range resistances {
+			pet.Stats[stat] += value
+		}
+		return true
+	}
+
+	effects, ok := auraTypeToEffects(auraType, miscValue, value)
+	if !ok {
+		return false
+	}
+	for _, effect := range effects {
+		if effect.Stat == proto.Stat(-1) {
+			return false
+		}
+		pet.Stats[effect.Stat] += effect.Value
+	}
+	return true
+}
+
+func resistanceMaskToStats(mask int32) []proto.Stat {
+	var stats []proto.Stat
+	for school := int32(0); school <= 6; school++ {
+		if mask&(1<<school) == 0 {
+			continue
+		}
+		// Holy (school 1) has no resistance stat and is skipped, so 126 (all magic) maps to the five others.
+		if stat := spellSchoolToResistanceStat(school); stat != proto.Stat(-1) {
+			stats = append(stats, stat)
+		}
+	}
+	return stats
 }
 
 func normalizeSpellAnalysis(

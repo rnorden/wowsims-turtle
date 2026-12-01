@@ -872,7 +872,17 @@ message ItemBonusDamage {
 	SpellSchool school = 3;
 }
 
-// NextIndex: 21
+// Bonuses an item grants to the wearer's controlled pet (not to guardians), e.g. Ferra's Collar.
+message PetBonuses {
+	// Flat stats added to the pet, indexed by Stat.
+	repeated double stats = 1;
+	// Percent increases; each item applies its own multiplier, so bonuses from different items stack multiplicatively.
+	double damage_percent = 2;
+	double health_percent = 3;
+	double armor_percent = 4;
+}
+
+// NextIndex: 22
 message SimItem {
 	int32 id = 1;
 	repeated Class class_allowlist = 17;
@@ -895,6 +905,7 @@ message SimItem {
 	string set_name = 14;
 	int32 set_id = 18;
 	repeated double weapon_skills = 15;
+	PetBonuses pet_bonuses = 21;
 }
 
 // Extra enum for describing which items are eligible for an enchant, when

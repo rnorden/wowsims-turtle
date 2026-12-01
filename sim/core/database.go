@@ -65,6 +65,7 @@ type Item struct {
 	SetName             string // Empty string if not part of a set.
 	SetID               int32  // 0 if not part of a set.
 	WeaponSkills        stats.WeaponSkills
+	PetBonuses          *PetBonuses // Nil unless the item buffs the wearer's pet.
 
 	// Modified for each instance of the item.
 	RandomSuffix RandomSuffix
@@ -72,6 +73,26 @@ type Item struct {
 
 	//Internal use
 	TempEnchant int32
+}
+
+// PetBonuses are what an item grants to its wearer's controlled pet, e.g. Ferra's Collar.
+type PetBonuses struct {
+	Stats            stats.Stats
+	DamageMultiplier float64
+	HealthMultiplier float64
+	ArmorMultiplier  float64
+}
+
+func petBonusesFromProto(pData *proto.PetBonuses) *PetBonuses {
+	if pData == nil {
+		return nil
+	}
+	return &PetBonuses{
+		Stats:            stats.FromFloatArray(pData.Stats),
+		DamageMultiplier: 1 + pData.DamagePercent/100,
+		HealthMultiplier: 1 + pData.HealthPercent/100,
+		ArmorMultiplier:  1 + pData.ArmorPercent/100,
+	}
 }
 
 func weaponBonusDamageFromProto(pData []*proto.ItemBonusDamage) []WeaponBonusDamage {
@@ -108,6 +129,7 @@ func ItemFromProto(pData *proto.SimItem) Item {
 		SetName:             pData.SetName,
 		SetID:               pData.SetId,
 		WeaponSkills:        stats.WeaponSkillsFloatArray(pData.WeaponSkills),
+		PetBonuses:          petBonusesFromProto(pData.PetBonuses),
 	}
 }
 
