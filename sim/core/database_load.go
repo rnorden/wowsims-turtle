@@ -39,6 +39,7 @@ func init() {
 			SetName:             item.SetName,
 			SetId:               item.SetId,
 			WeaponSkills:        item.WeaponSkills,
+			PetBonuses:          item.PetBonuses,
 		}
 	}
 

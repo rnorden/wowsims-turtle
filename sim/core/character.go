@@ -343,6 +343,7 @@ func (character *Character) applyAllEffects(agent Agent, raidBuffs *proto.RaidBu
 	character.applyEquipment()
 	character.applyWeaponSkills()
 	character.applyItemEffects(agent)
+	character.applyItemPetBonuses()
 	character.applyItemSetBonusEffects(agent)
 	character.applyBuildPhaseAuras(CharacterBuildPhaseGear)
 	playerStats.GearStats = measureStats()
@@ -385,6 +386,27 @@ func (character *Character) clearBuildPhaseAuras(phase CharacterBuildPhase) {
 		}
 	}
 	character.Env.MeasuringStats = false
+}
+
+// Apply what equipped items grant to the character's pets. Like the client's "caster's pet" spell
+// target these reach controlled pets, not guardians. Each item applies its own multipliers, so
+// percent bonuses from different items stack multiplicatively, as separate auras do in game.
+func (character *Character) applyItemPetBonuses() {
+	for _, item := range character.Equipment {
+		bonus := item.PetBonuses
+		if bonus == nil {
+			continue
+		}
+		for _, pet := range character.Pets {
+			if pet.IsGuardian() {
+				continue
+			}
+			pet.AddStats(bonus.Stats)
+			pet.MultiplyStat(stats.Health, bonus.HealthMultiplier)
+			pet.MultiplyStat(stats.Armor, bonus.ArmorMultiplier)
+			pet.PseudoStats.DamageDealtMultiplier *= bonus.DamageMultiplier
+		}
+	}
 }
 
 // Apply effects from all equipped core.
