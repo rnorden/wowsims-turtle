@@ -173,7 +173,7 @@ dps_results: {
 dps_results: {
  key: "TestWarlockSMRuin-Phase1-AllItems-TheBlackBook-19337"
  value: {
-  dps: 883.41275
+  dps: 877.55775
   tps: 821.82762
  }
 }

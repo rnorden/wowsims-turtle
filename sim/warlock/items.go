@@ -68,19 +68,21 @@ func init() {
 		})
 	})
 
-	// https://www.wowhead.com/classic/item=19337/the-black-book
-	// Use: Empowers your pet, increasing pet damage by 100% and increasing pet armor by 100% for 30 sec.
-	// This spell will only affect an Imp, Succubus, Incubus, Voidwalker, or Felhunter. (5 Min Cooldown)
+	// The Black Book, Turtle values from spell 23720 "Blessing of the Black Book":
+	// Use: Empowers your pet, increasing all damage it deals by 50% and its armor by 50% for 30 sec. (5 Min Cooldown)
+	// Vanilla had +100% to both; Turtle halved it.
 	core.NewItemEffect(TheBlackBook, func(agent core.Agent) {
 		warlock := agent.(WarlockAgent).GetWarlock()
 
 		actionID := core.ActionID{ItemID: TheBlackBook}
 		duration := time.Second * 30
+		const damageMultiplier = 1.5
+		const armorMultiplier = 1.5
 		affectedPet := warlock.ActivePet
 
 		statDeps := map[string]*stats.StatDependency{}
 		for _, pet := range warlock.BasePets {
-			statDeps[pet.Name] = pet.NewDynamicMultiplyStat(stats.Armor, 2)
+			statDeps[pet.Name] = pet.NewDynamicMultiplyStat(stats.Armor, armorMultiplier)
 		}
 
 		buffAura := warlock.RegisterAura(core.Aura{
@@ -90,13 +92,13 @@ func init() {
 			OnGain: func(aura *core.Aura, sim *core.Simulation) {
 				affectedPet = warlock.ActivePet
 				if affectedPet != nil {
-					affectedPet.PseudoStats.DamageDealtMultiplier *= 2.0
+					affectedPet.PseudoStats.DamageDealtMultiplier *= damageMultiplier
 					affectedPet.EnableDynamicStatDep(sim, statDeps[affectedPet.Name])
 				}
 			},
 			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 				if affectedPet != nil {
-					affectedPet.PseudoStats.DamageDealtMultiplier /= 2.0
+					affectedPet.PseudoStats.DamageDealtMultiplier /= damageMultiplier
 					affectedPet.DisableDynamicStatDep(sim, statDeps[affectedPet.Name])
 				}
 			},
