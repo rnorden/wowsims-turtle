@@ -6,10 +6,10 @@ import (
 	"github.com/isfir/wowsims-turtle/sim/core"
 )
 
-// Kill Command and Lacerate can only be used after the hunter lands a critical strike.
-// The client data does not specify how long the window lasts; MaNGOS-family servers clear
-// reactive aura states after 4 sec (REACTIVE_TIMER_START).
-const critReactiveWindow = time.Second * 4
+// Kill Command and Lacerate can only be used after the hunter lands a critical strike (client aura
+// state 6, shared only by these two). Measured in game on OctoWoW (2026-12-05): the window lasts 8 sec,
+// and it is opened by crits from any shot (Auto Shot included) or melee hit, but not by traps or Volley.
+const critReactiveWindow = time.Second * 8
 
 func (hunter *Hunter) registerCritReactiveAuras() {
 	needKillCommand := hunter.Talents.KillCommand && hunter.pet != nil
@@ -34,6 +34,7 @@ func (hunter *Hunter) registerCritReactiveAuras() {
 	core.MakePermanent(hunter.RegisterAura(core.Aura{
 		Label: "Critical Strike Reactive Trigger",
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// Shots and melee hits; traps, Volley and item procs use other proc masks.
 			if !spell.ProcMask.Matches(core.ProcMaskMeleeOrRanged) || !result.DidCrit() {
 				return
 			}

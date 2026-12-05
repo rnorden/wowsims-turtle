@@ -53,7 +53,7 @@ stat_weights_results: {
  key: "TestBMHunter-Phase1-StatWeights-Default"
  value: {
   weights: 0
-  weights: 0.73725
+  weights: 1.00822
   weights: 0
   weights: 0
   weights: 0
@@ -70,8 +70,8 @@ stat_weights_results: {
   weights: 0
   weights: 0
   weights: 0
-  weights: 10.00894
-  weights: 9.18198
+  weights: 10.98163
+  weights: 9.31751
   weights: 0
   weights: 0
   weights: 0
@@ -79,7 +79,7 @@ stat_weights_results: {
   weights: 0
   weights: 0
   weights: 0
-  weights: 0.33575
+  weights: 0.3416
   weights: 0
   weights: 0
   weights: 0
@@ -103,294 +103,294 @@ stat_weights_results: {
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-BloodGuard'sChainVices-22862"
  value: {
-  dps: 1240.16993
-  tps: 592.18909
+  dps: 1270.28591
+  tps: 592.27562
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Champion'sPursuance"
  value: {
-  dps: 1212.35292
-  tps: 573.56411
+  dps: 1248.79714
+  tps: 572.90992
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-CryptstalkerArmor"
  value: {
-  dps: 1369.20218
-  tps: 665.35581
+  dps: 1399.40166
+  tps: 668.06779
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-DragonstalkerArmor"
  value: {
-  dps: 1273.90255
-  tps: 608.89204
+  dps: 1298.76259
+  tps: 611.54506
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-FieldMarshal'sPursuit"
  value: {
-  dps: 1273.43567
-  tps: 608.37566
+  dps: 1307.22004
+  tps: 609.09125
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-General'sChainGloves-16571"
  value: {
-  dps: 1253.06435
-  tps: 595.95426
+  dps: 1283.56743
+  tps: 598.20153
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-GiantstalkerArmor"
  value: {
-  dps: 1236.31205
-  tps: 593.14466
+  dps: 1273.29528
+  tps: 595.07346
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Knight-Lieutenant'sChainVices-23279"
  value: {
-  dps: 1240.16993
-  tps: 592.18909
+  dps: 1270.28591
+  tps: 592.27562
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-LieutenantCommander'sPursuance"
  value: {
-  dps: 1212.35292
-  tps: 573.56411
+  dps: 1248.79714
+  tps: 572.90992
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Marshal'sChainGrips-16463"
  value: {
-  dps: 1253.06435
-  tps: 595.95426
+  dps: 1283.56743
+  tps: 598.20153
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Predator'sArmor"
  value: {
-  dps: 1241.19483
-  tps: 593.98038
+  dps: 1267.34288
+  tps: 593.04009
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Renataki'sCharmofBeasts-19953"
  value: {
-  dps: 1244.74967
-  tps: 594.16525
+  dps: 1281.91239
+  tps: 598.38353
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Striker'sGarb"
  value: {
-  dps: 1275.65202
-  tps: 614.17061
+  dps: 1318.91437
+  tps: 618.16236
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-TheDefiler'sDetermination"
  value: {
-  dps: 1229.14097
-  tps: 588.67453
+  dps: 1271.07028
+  tps: 586.66638
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-TheHighlander'sDetermination"
  value: {
-  dps: 1229.14097
-  tps: 588.67453
+  dps: 1271.07028
+  tps: 586.66638
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-AllItems-Warlord'sPursuit"
  value: {
-  dps: 1273.43567
-  tps: 608.37566
+  dps: 1307.22004
+  tps: 609.09125
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Average-Default"
  value: {
-  dps: 1252.57935
-  tps: 600.87411
+  dps: 1284.3947
+  tps: 600.29657
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 1347.44374
-  tps: 1249.65453
+  dps: 1372.7672
+  tps: 1269.60537
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 1202.5607
-  tps: 590.85348
+  dps: 1240.46528
+  tps: 591.24389
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 1265.68488
-  tps: 612.97099
+  dps: 1294.2165
+  tps: 612.67959
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 621.27278
-  tps: 686.62735
+  dps: 625.04655
+  tps: 683.91472
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 591.78439
-  tps: 342.73116
+  dps: 597.23707
+  tps: 339.57576
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 691.24537
-  tps: 423.52873
+  dps: 700.57937
+  tps: 420.05951
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 1168.42123
-  tps: 766.7748
+  dps: 1196.62982
+  tps: 766.17377
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 1140.84451
-  tps: 485.15278
+  dps: 1166.88021
+  tps: 485.69654
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 1257.75936
-  tps: 594.09077
+  dps: 1295.58535
+  tps: 593.86711
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 593.01668
-  tps: 606.28174
+  dps: 598.56679
+  tps: 619.91022
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 585.58291
-  tps: 319.94935
+  dps: 595.25667
+  tps: 318.54322
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Dwarf-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 667.27213
-  tps: 376.73626
+  dps: 679.06582
+  tps: 375.28257
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 1401.57059
-  tps: 1274.51789
+  dps: 1431.53184
+  tps: 1275.60195
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 1258.78688
-  tps: 599.09097
+  dps: 1290.35112
+  tps: 601.81746
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-FullBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 1282.85363
-  tps: 606.91075
+  dps: 1306.72548
+  tps: 611.95096
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 631.50202
-  tps: 681.36345
+  dps: 636.21528
+  tps: 678.20806
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 600.59509
-  tps: 341.40125
+  dps: 610.14807
+  tps: 339.91298
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm-NoBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 697.29814
-  tps: 418.15474
+  dps: 710.26881
+  tps: 423.07807
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 1215.32976
-  tps: 774.62262
+  dps: 1255.68806
+  tps: 773.72528
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 1187.85122
-  tps: 497.42622
+  dps: 1224.29366
+  tps: 495.90392
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-FullBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 1284.34828
-  tps: 590.02039
+  dps: 1324.55982
+  tps: 591.18991
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-LongMultiTarget"
  value: {
-  dps: 606.83931
-  tps: 608.52565
+  dps: 609.73508
+  tps: 607.78523
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-LongSingleTarget"
  value: {
-  dps: 593.15515
-  tps: 317.40809
+  dps: 604.87964
+  tps: 318.55108
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-Settings-Orc-bm_prebis-Hunter-bm_nobuffs-NoBuffs-P1-Consumes-ShortSingleTarget"
  value: {
-  dps: 676.84177
-  tps: 373.28765
+  dps: 680.80288
+  tps: 371.04273
  }
 }
 dps_results: {
  key: "TestBMHunter-Phase1-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 1259.71425
-  tps: 599.00869
+  dps: 1306.16617
+  tps: 604.86815
  }
 }
