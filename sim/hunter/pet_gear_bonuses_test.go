@@ -78,3 +78,27 @@ func restorePetBonuses() {
 	}
 	clear(strippedPetBonuses)
 }
+
+// The client grants pet bonuses from gear in two ways, and the database must resolve both:
+// an equip aura that periodically re-casts a pet-targeted spell (Ferra's Collar), and Turtle's
+// "apply aura to pet" spell effect, 134 (Ancient Cornerstone Grimoire).
+func TestPetGearBonusesInDatabase(t *testing.T) {
+	const ancientCornerstoneGrimoire = 17067 // Equip: pet damage and health +5%.
+	for _, tc := range []struct {
+		id             int32
+		damage, health float64
+	}{
+		{ferrasCollar, 1.04, 1},
+		{ancientCornerstoneGrimoire, 1.05, 1.05},
+	} {
+		bonus := core.ItemsByID[tc.id].PetBonuses
+		if bonus == nil {
+			t.Errorf("item %d has no pet bonuses", tc.id)
+			continue
+		}
+		if math.Abs(bonus.DamageMultiplier-tc.damage) > 1e-9 || math.Abs(bonus.HealthMultiplier-tc.health) > 1e-9 {
+			t.Errorf("item %d: damage x%.4f health x%.4f, want x%.4f x%.4f",
+				tc.id, bonus.DamageMultiplier, bonus.HealthMultiplier, tc.damage, tc.health)
+		}
+	}
+}

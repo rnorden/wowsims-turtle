@@ -89,6 +89,9 @@ const (
 
 const (
 	spellEffectApplyAura = 6
+	// Turtle-specific: applies the effect's aura to the caster's pet (Unholy Power, Fel Intellect,
+	// Ancient Cornerstone Grimoire). The implicit target is the caster, but the aura lands on the pet.
+	spellEffectApplyAuraPet = 134
 )
 
 // Implicit target types
@@ -954,7 +957,7 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 				continue
 			}
 
-			if target, _ := strconv.Atoi(row[colIdx[targetCol]]); target == targetUnitCasterPet {
+			if target, _ := strconv.Atoi(row[colIdx[targetCol]]); target == targetUnitCasterPet || effect == spellEffectApplyAuraPet {
 				aura, _ := strconv.Atoi(row[colIdx[auraCol]])
 				basePoints, _ := strconv.ParseFloat(row[colIdx[basePointsCol]], 64)
 				baseDice, _ := strconv.ParseFloat(row[colIdx[baseDiceCol]], 64)
@@ -962,7 +965,8 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 				if analysis.Pet == nil {
 					analysis.Pet = &PetBonusAnalysis{Stats: make([]float64, statsLen)}
 				}
-				if effect != spellEffectApplyAura || !addPetAura(analysis.Pet, int32(aura), int32(miscValue), basePoints+baseDice) {
+				isAura := effect == spellEffectApplyAura || effect == spellEffectApplyAuraPet
+				if !isAura || !addPetAura(analysis.Pet, int32(aura), int32(miscValue), basePoints+baseDice) {
 					analysis.hasUnhandledPetAura = true
 				}
 				continue
@@ -1039,9 +1043,9 @@ func parseSpellEffectsCSV(csvData string) map[int32]SpellAnalysis {
 	return analyses
 }
 
-// resolvePetTriggers handles the way the client implements "your pet gains X" equip effects: an equip
-// aura that periodically casts a spell whose every effect is an aura on the caster's pet. Such equip
-// spells get that pet bonus. They stay flagged as unhandled so their tooltip line is still shown, as
+// resolvePetTriggers handles one of the two ways the client implements "your pet gains X" equip
+// effects: an equip aura that periodically casts a spell whose every effect is an aura on the caster's
+// pet (the other is spellEffectApplyAuraPet, handled directly). Such equip spells get that pet bonus. They stay flagged as unhandled so their tooltip line is still shown, as
 // the UI does not render pet bonuses itself.
 func resolvePetTriggers(analyses map[int32]SpellAnalysis) {
 	for id, analysis := range analyses {
