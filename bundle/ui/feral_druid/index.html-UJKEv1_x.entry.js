@@ -1,0 +1,1 @@
+import"../../index-CsPe537V.chunk.js";import{S as e,T as s}from"../../detailed_results-DadiI1yJ.chunk.js";import{S as t,P as n}from"../../preset_utils-4jFnlUv1.chunk.js";import{F as r}from"../../sim-C4LCs1qc.chunk.js";const o=new t,i=new n(e.SpecFeralDruid,o);o.raid.setPlayer(s.nextEventID(),0,i),new r(document.body,i);

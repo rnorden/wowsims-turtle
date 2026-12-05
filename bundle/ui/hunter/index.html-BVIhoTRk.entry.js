@@ -1,0 +1,1 @@
+import"../../index-CsPe537V.chunk.js";import{S as e,T as s}from"../../detailed_results-DadiI1yJ.chunk.js";import{S as n,P as t}from"../../preset_utils-4jFnlUv1.chunk.js";import{H as r}from"../../sim-RFk4ET55.chunk.js";const o=new n,i=new t(e.SpecHunter,o);o.raid.setPlayer(s.nextEventID(),0,i),new r(document.body,i);
